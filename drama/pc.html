@@ -1,48 +1,634 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>原型演示 · 访问验证</title>
-<style>*{box-sizing:border-box}body{background:#f3f6f5;color:#172e34;font:16px/1.6 system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100svh;padding:20px}form{width:min(410px,100%);background:white;border:1px solid #dce8e5;box-shadow:0 16px 50px #142f3310;border-radius:20px;padding:clamp(23px,6vw,40px)}h1{margin:15px 0 23px;font-size:28px}small{color:#00765d;font:bold 12px monospace;letter-spacing:2px}label{font-size:14px}input,button{display:block;border:1px solid #cbdad6;padding:14px;width:100%;border-radius:9px;font:inherit;outline-color:#087c61;margin:7px 0 16px}button{background:#006951;color:white;border:none;cursor:pointer;margin-bottom:0}button:disabled{opacity:.7}p{font-size:13px;min-height:21px;color:#60716d;margin-bottom:0}p.bad{color:#ae322b}</style></head>
-<body><form><small>PRODUCT DEMOS</small><h1>原型演示</h1><label for="pass">访问密码</label><input id="pass" type="password" autocomplete="off" required autofocus placeholder="请输入访问密码"><button type="submit">进入演示　→</button><p role="status">请使用演示数据，勿填写个人资料。</p></form>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>黄果短剧AI · PC 原型</title>
+<link rel="stylesheet" href="common.css">
+<style>
+body { min-width: 1100px; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 32px; }
+
+/* 顶栏 */
+.top { position: sticky; top: 0; z-index: 50; background: rgb(11 13 19 / .86); backdrop-filter: blur(14px); border-bottom: 1px solid rgb(255 255 255 / .05); }
+.top-in { max-width: 1320px; margin: 0 auto; padding: 0 32px; height: 64px; display: flex; align-items: center; gap: 28px; }
+.logo { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; letter-spacing: .04em; }
+.nav { display: flex; gap: 4px; }
+.nav a { padding: 6px 14px; border-radius: 8px; color: var(--text-2); font-size: 15px; }
+.nav a:hover { color: var(--text); }
+.nav a.on { color: var(--text); font-weight: 700; position: relative; }
+.nav a.on::after { content: ""; position: absolute; left: 50%; bottom: -2px; width: 18px; height: 3px; margin-left: -9px; border-radius: 2px; background: var(--accent-grad); }
+.search { margin-left: auto; display: flex; align-items: center; width: 280px; height: 38px; padding: 0 6px 0 16px; border-radius: 999px; background: var(--surface-2); border: 1px solid transparent; }
+.search:focus-within { border-color: var(--accent); }
+.search input { flex: 1; min-width: 0; background: none; border: 0; outline: none; }
+.search button { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; color: var(--text-2); }
+.top-r { display: flex; align-items: center; gap: 12px; }
+.coin-pill { display: flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 600; }
+.vip-pill { display: flex; align-items: center; gap: 5px; height: 32px; padding: 0 14px; border-radius: 999px; background: var(--vip-grad); color: #4a2f00; font-weight: 700; font-size: 13px; }
+.vip-pill.active { background: rgb(243 200 107 / .14); color: var(--vip); }
+.avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--surface-3); color: var(--text-2); }
+
+main { min-height: calc(100vh - 140px); padding-bottom: 48px; }
+.foot { padding: 28px 0 36px; text-align: center; color: var(--text-3); font-size: 12px; border-top: 1px solid var(--line); }
+
+/* 首页轮播 */
+.hero { display: grid; grid-template-columns: 1fr 340px; gap: 20px; margin-top: 24px; }
+.carousel { position: relative; height: 400px; border-radius: 18px; overflow: hidden; background: var(--surface); }
+.slide { position: absolute; inset: 0; display: flex; align-items: center; gap: 40px; padding: 0 56px; opacity: 0; transition: opacity .7s; pointer-events: none; }
+.slide.on { opacity: 1; pointer-events: auto; }
+.slide-bg { position: absolute; inset: 0; z-index: -1; background:
+  radial-gradient(60% 90% at 78% 50%, hsl(var(--h) 70% 45% / .55), transparent 70%),
+  radial-gradient(40% 60% at 20% 100%, hsl(calc(var(--h) + 40) 70% 40% / .35), transparent 70%),
+  linear-gradient(120deg, #10131c 30%, hsl(var(--h) 40% 16%)); }
+.slide-info { flex: 1; max-width: 560px; }
+.slide-info h2 { font: 800 42px/1.2 "Songti SC", "STSong", serif; margin: 14px 0 12px; }
+.slide-info p { color: var(--text-2); font-size: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.slide-info .meta { margin: 14px 0 24px; color: var(--text-3); }
+.slide-cover { width: 220px; flex: none; transform: rotate(3deg); box-shadow: 0 30px 60px rgb(0 0 0 / .5); border-radius: 12px; }
+.dots { position: absolute; left: 56px; bottom: 24px; display: flex; gap: 6px; }
+.dots i { width: 8px; height: 8px; border-radius: 4px; background: rgb(255 255 255 / .3); cursor: pointer; transition: width .3s; }
+.dots i.on { width: 24px; background: var(--accent); }
+
+.side-card { padding: 16px; border-radius: 18px; background: var(--surface); }
+.side-card.sticky { position: sticky; top: 84px; }
+.side-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding: 0 6px; }
+.side-h h3 { display: flex; align-items: center; gap: 6px; font-size: 17px; }
+.side-h h3 .ic { color: var(--accent-2); }
+.side-h a { color: var(--text-3); font-size: 13px; }
+.hero .rank a { padding: 4px 6px; }
+.hero .rk-cv { width: 38px; }
+
+.genre-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 24px 0 8px; }
+
+.sec { margin-top: 36px; }
+.sec-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+.sec-h h2 { font-size: 22px; }
+.sec-h small { color: var(--text-3); }
+.sec-h a { margin-left: auto; color: var(--text-3); display: flex; align-items: center; gap: 2px; }
+.sec-h a:hover { color: var(--accent); }
+.grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 24px 20px; }
+.grid.g5 { grid-template-columns: repeat(5, 1fr); }
+.card:hover .cover { transform: translateY(-4px); box-shadow: 0 14px 30px rgb(0 0 0 / .45); }
+.card:hover .card-t { color: var(--accent); }
+
+.topic-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.topic { position: relative; height: 170px; padding: 20px; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+  background: linear-gradient(135deg, hsl(var(--h) 55% 30%), hsl(calc(var(--h) + 40) 55% 12%)); }
+.topic b { font-size: 19px; position: relative; z-index: 1; }
+.topic span { color: rgb(255 255 255 / .7); font-size: 13px; position: relative; z-index: 1; }
+.topic .stack { position: absolute; right: 14px; top: 16px; display: flex; }
+.topic .stack .cover { width: 62px; border-radius: 6px; margin-left: -26px; box-shadow: -6px 0 14px rgb(0 0 0 / .35); }
+.topic .stack .cover:nth-child(1) { transform: rotate(-8deg); }
+.topic .stack .cover:nth-child(3) { transform: rotate(8deg); }
+.topic:hover b { color: var(--accent); }
+
+/* 继续观看 */
+.cont-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.cont { display: flex; gap: 12px; padding: 10px; border-radius: 14px; background: var(--surface); align-items: center; }
+.cont .cover { width: 64px; flex: none; border-radius: 8px; }
+.cont b { display: block; font-weight: 600; }
+.cont small { color: var(--text-3); }
+.cont .bar { height: 3px; margin-top: 8px; border-radius: 2px; background: var(--surface-3); }
+.cont .bar i { display: block; height: 100%; border-radius: 2px; background: var(--accent); }
+.cont:hover b { color: var(--accent); }
+
+/* 分类筛选 */
+.filters { margin-top: 24px; padding: 18px 22px; border-radius: 16px; background: var(--surface); display: grid; gap: 12px; }
+.f-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.f-row > span { width: 56px; color: var(--text-3); flex: none; }
+.f-row .chip { height: 30px; background: transparent; }
+.f-row .chip.on { background: rgb(255 159 28 / .15); }
+.count { margin: 20px 0 14px; color: var(--text-3); }
+
+/* 详情 */
+.detail { display: grid; grid-template-columns: 1fr 340px; gap: 24px; margin-top: 24px; align-items: start; }
+.d-head { position: relative; display: flex; gap: 32px; padding: 32px; border-radius: 20px; overflow: hidden; background: var(--surface); isolation: isolate; }
+.d-bg { position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 100% at 85% 0%, hsl(var(--h) 70% 45% / .4), transparent 70%), linear-gradient(120deg, var(--surface) 40%, hsl(var(--h) 40% 15%)); }
+.d-cover { width: 220px; flex: none; }
+.d-cover .cover { box-shadow: 0 20px 40px rgb(0 0 0 / .45); }
+.d-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.d-info h1 { font: 800 34px/1.25 "Songti SC", "STSong", serif; margin-bottom: 12px; }
+.d-stats { display: flex; gap: 24px; margin: 18px 0; color: var(--text-3); }
+.d-stats b { color: var(--text); font-size: 16px; margin-right: 4px; }
+.d-stats .score { color: var(--accent); font-size: 22px; }
+.d-sum { color: var(--text-2); line-height: 1.8; }
+.d-orient { margin-top: 14px; padding: 10px 14px; border-radius: 10px; background: rgb(255 255 255 / .05); color: var(--text-2); font-size: 13px; display: flex; gap: 8px; align-items: center; }
+.d-act { display: flex; gap: 12px; margin-top: auto; padding-top: 22px; }
+.panel { margin-top: 20px; padding: 22px; border-radius: 18px; background: var(--surface); }
+.panel-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+.panel-h h3 { font-size: 18px; }
+.panel-h span { font-size: 13px; }
+.panel .grid { grid-template-columns: repeat(6, 1fr); gap: 18px 16px; }
+
+/* 播放页 */
+.player { display: grid; grid-template-columns: 1fr 360px; gap: 20px; margin-top: 20px; align-items: start; }
+.stage-wrap { display: flex; flex-direction: column; align-items: center; border-radius: 18px; background: #000; padding: 20px; }
+.stage.v { height: min(calc(100vh - 190px), 760px); aspect-ratio: 9 / 16; border-radius: 12px; }
+.stage.h { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; }
+.ctrl { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 30px 14px 12px; background: linear-gradient(transparent, rgb(0 0 0 / .75)); opacity: 0; transition: opacity .25s; }
+.stage:hover .ctrl, .stage.paused .ctrl { opacity: 1; }
+.bar { position: relative; height: 4px; border-radius: 2px; background: rgb(255 255 255 / .25); cursor: pointer; margin-bottom: 10px; }
+.bar:hover { height: 6px; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--accent); }
+.ctrl-row { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.ctrl-row button { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.ctrl-row .sp { margin-left: auto; }
+.ctrl-row select { background: rgb(255 255 255 / .12); border: 0; border-radius: 6px; padding: 3px 6px; outline: none; }
+.ctrl-row select option { background: #222; }
+.stage-tip { margin-top: 12px; color: var(--text-3); font-size: 12px; }
+.ep-nav { position: absolute; right: -60px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; }
+.stage.h + .ep-nav { display: none; }
+.ep-nav button { width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; }
+.stage-shell { position: relative; }
+.stage-shell:has(.stage.h) { width: 100%; }
+.play-side { padding: 20px; border-radius: 18px; background: var(--surface); position: sticky; top: 84px; max-height: calc(100vh - 104px); overflow: auto; }
+.play-side .back { display: inline-flex; align-items: center; gap: 2px; color: var(--text-3); margin-bottom: 10px; }
+.play-side .back:hover { color: var(--accent); }
+.play-side h2 { font-size: 22px; margin-bottom: 8px; }
+.play-side .sum { color: var(--text-2); font-size: 13px; margin: 10px 0 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.play-side .acts { display: flex; gap: 10px; margin-bottom: 18px; }
+.play-side .acts .btn { flex: 1; }
+.play-side h4 { margin: 18px 0 10px; font-size: 15px; }
+.play-side .ep-grid { grid-template-columns: repeat(6, 1fr); }
+.mini-list { display: grid; gap: 10px; }
+.mini-list a { display: flex; gap: 10px; align-items: center; }
+.mini-list .cover { width: 52px; flex: none; border-radius: 6px; }
+.mini-list b { display: block; font-weight: 600; }
+.mini-list small { color: var(--text-3); font-size: 12px; }
+.mini-list a:hover b { color: var(--accent); }
+
+/* 搜索 */
+.s-head { margin-top: 28px; font-size: 20px; }
+.s-head b { color: var(--accent); }
+.hot-words { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+/* 专题 */
+.topic-hero { margin-top: 24px; padding: 40px; border-radius: 20px; background: linear-gradient(120deg, hsl(var(--h) 55% 28%), hsl(calc(var(--h) + 40) 55% 10%)); }
+.topic-hero h1 { font-size: 32px; }
+.topic-hero p { color: rgb(255 255 255 / .75); margin-top: 8px; }
+.topic-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 24px; }
+.topic-list .topic { height: 200px; }
+
+/* 心愿榜 */
+.wish-hero { margin-top: 24px; padding: 36px 40px; border-radius: 20px; background: radial-gradient(50% 120% at 90% 0%, rgb(255 94 58 / .35), transparent), var(--surface); }
+.wish-hero h1 { font-size: 30px; display: flex; align-items: center; gap: 10px; }
+.wish-hero p { color: var(--text-2); margin-top: 8px; }
+.wish-layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; margin-top: 24px; align-items: start; }
+.tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.wish-list { list-style: none; display: grid; gap: 10px; }
+.wish-form { display: grid; gap: 12px; }
+.rules { font-size: 13px; color: var(--text-2); line-height: 1.9; }
+.rules li { margin-left: 18px; }
+
+/* 会员 */
+.vip-hero { margin-top: 24px; padding: 40px; border-radius: 20px; background: radial-gradient(60% 140% at 90% 0%, rgb(243 200 107 / .3), transparent), linear-gradient(120deg, #1b1710, #12141c); display: flex; align-items: center; gap: 24px; }
+.vip-hero h1 { font-size: 30px; color: var(--vip); display: flex; gap: 10px; align-items: center; }
+.vip-hero p { color: var(--text-2); margin-top: 6px; }
+.vip-state { margin-left: auto; text-align: right; }
+.vip-state b { font-size: 18px; color: var(--vip); }
+.plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
+.plan { position: relative; padding: 24px 20px; border-radius: 16px; background: var(--surface); border: 2px solid transparent; text-align: center; cursor: pointer; transition: border-color .2s; }
+.plan.on { border-color: var(--vip); background: linear-gradient(rgb(243 200 107 / .08), rgb(243 200 107 / .02)), var(--surface); }
+.plan .nm { font-size: 16px; font-weight: 700; }
+.plan .pr { font-size: 36px; font-weight: 800; color: var(--vip); margin: 8px 0 2px; }
+.plan .pr small { font-size: 16px; }
+.plan del { color: var(--text-3); font-size: 13px; }
+.plan .daily { font-size: 12px; color: var(--text-3); margin-top: 6px; }
+.plan .hot { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 1px 10px; border-radius: 999px; font-size: 12px; background: var(--accent-grad); color: #fff; white-space: nowrap; }
+.pay-row { display: flex; align-items: center; justify-content: flex-end; gap: 16px; margin-top: 20px; }
+.pay-row b { font-size: 24px; color: var(--vip); }
+.benefits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.benefit { padding: 18px; border-radius: 14px; background: var(--surface); display: flex; gap: 12px; align-items: center; }
+.benefit .bi { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgb(243 200 107 / .12); color: var(--vip); flex: none; }
+.benefit b { display: block; }
+.benefit small { color: var(--text-3); }
+.coins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.coin-pack { padding: 20px; border-radius: 14px; background: var(--surface); display: flex; flex-direction: column; align-items: center; gap: 4px; border: 1px solid var(--line); }
+.coin-pack:hover { border-color: var(--accent); }
+.coin-pack b { font-size: 22px; color: var(--accent); display: flex; align-items: center; gap: 6px; }
+.coin-pack small { color: var(--ok); font-size: 12px; min-height: 18px; }
+.coin-pack .btn { margin-top: 8px; height: 32px; }
+
+/* 我的 */
+.me-card { margin-top: 24px; padding: 28px 32px; border-radius: 20px; background: var(--surface); display: flex; align-items: center; gap: 20px; }
+.me-av { width: 72px; height: 72px; border-radius: 50%; background: var(--accent-grad); display: flex; align-items: center; justify-content: center; font-size: 30px; color: #fff; }
+.me-card h2 { font-size: 22px; display: flex; gap: 8px; align-items: center; }
+.vip-badge { font-size: 12px; padding: 1px 8px; border-radius: 4px; background: var(--vip-grad); color: #4a2f00; }
+.me-card p { color: var(--text-3); margin-top: 4px; }
+.me-stats { margin-left: auto; display: flex; gap: 40px; text-align: center; }
+.me-stats b { display: block; font-size: 24px; }
+.me-stats small { color: var(--text-3); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="#/"><span id="logoMark"></span>黄果短剧AI</a>
+    <nav class="nav" id="nav">
+      <a href="#/" data-r="">首页</a>
+      <a href="#/cat" data-r="cat">分类</a>
+      <a href="#/topics" data-r="topics">专题</a>
+      <a href="#/wish" data-r="wish">心愿榜</a>
+      <a href="#/vip" data-r="vip">会员</a>
+    </nav>
+    <form class="search" id="sf"><input id="sq" placeholder="搜索剧名、题材，如：长安夜雪" autocomplete="off"><button aria-label="搜索" id="sbtn"></button></form>
+    <div class="top-r">
+      <a class="coin-pill" href="#/vip" id="coinPill"></a>
+      <a class="vip-pill" href="#/vip" id="vipPill"></a>
+      <a class="avatar" href="#/me" id="avatar" aria-label="个人中心"></a>
+    </div>
+  </div>
+</header>
+<main id="app"></main>
+<footer class="foot">黄果短剧AI · 交互演示原型（PC）｜所有剧集、封面、台词与数据均为虚构示例，播放画面为模拟效果</footer>
+
+<script src="common.js"></script>
 <script>
-(async()=>{
-const cfg={"salt":"tQGu9JhNEt1FONUrKvrsxg==","test":"UQatP8pKSdvvbIYxRz5pTyG91oW4CgDhGCndSZ7x","src":"pc.html.bin"}, cache='demo-access-'+cfg.salt, q=s=>document.querySelector(s),msg=q('p'),btn=q('button'),input=q('input')
-const bytes=b64=>Uint8Array.from(atob(b64),x=>x.charCodeAt(0))
-async function openDemo(saved){
- btn.disabled=true;msg.className='';msg.textContent='正在验证…'
- let ok=false
- try{
- const subtle=crypto.subtle
- if(!subtle||!window.DecompressionStream)throw Error('browser')
- let raw
- if(saved)raw=bytes(saved)
- else{
- const base=await subtle.importKey('raw',new TextEncoder().encode(input.value),'PBKDF2',false,['deriveBits'])
- raw=new Uint8Array(await subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:bytes(cfg.salt),iterations:600000},base,256))
- }
- const key=await subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
- const unlock=buf=>subtle.decrypt({name:'AES-GCM',iv:buf.subarray(0,12)},key,buf.subarray(12))
- await unlock(bytes(cfg.test));ok=true
- try{sessionStorage.setItem(cache,btoa(String.fromCharCode(...raw)))}catch{}
- input.value='';msg.textContent='验证通过，正在载入原型…'
- const resp=await fetch(cfg.src,{cache:'no-store'})
- if(!resp.ok)throw Error('load')
- const data=await unlock(new Uint8Array(await resp.arrayBuffer()))
- const payload=JSON.parse(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).text())
- let html=payload.html
- const media={}
- for(const [marker,[mime,content]] of Object.entries(payload.media))media[marker]=URL.createObjectURL(new Blob([bytes(content)],{type:mime}))
- for(const [marker,[mime,body]] of Object.entries(payload.dep)){
- let text=body
- for(const [m,src] of Object.entries(media))text=text.replaceAll(m,src)
- html=html.replaceAll(marker,URL.createObjectURL(new Blob([text],{type:mime})))
- }
- document.open();document.write(html);document.close()
- }catch(e){
- msg.className='bad';msg.textContent=e.message==='browser'?'请使用新版浏览器通过 HTTPS 打开。':ok?'原型加载失败，请检查网络后重试。':'密码不正确，请重新输入。'
- if(!ok)try{sessionStorage.removeItem(cache)}catch{}
- input.select();btn.disabled=false
- }
+const app = document.getElementById('app')
+let cleanups = []
+const onCleanup = f => cleanups.push(f)
+
+document.getElementById('logoMark').innerHTML = LOGO
+document.getElementById('sbtn').innerHTML = icon('search')
+document.getElementById('avatar').innerHTML = icon('user')
+document.getElementById('sf').onsubmit = e => {
+  e.preventDefault()
+  const kw = document.getElementById('sq').value.trim()
+  location.hash = '#/search?q=' + encodeURIComponent(kw)
 }
-q('form').onsubmit=e=>{e.preventDefault();if(!btn.disabled)openDemo(null)}
-let saved;try{saved=sessionStorage.getItem(cache)}catch{}
-if(saved)await openDemo(saved)
-})()
-</script></body></html>
+
+function updateTop(route) {
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === route))
+  document.getElementById('coinPill').innerHTML = `${icon('coin')}${Store.s.coins}`
+  const vp = document.getElementById('vipPill')
+  vp.classList.toggle('active', isVip())
+  vp.innerHTML = isVip() ? `${icon('crown')}会员 · 至${vipUntil()}` : `${icon('crown')}开通会员`
+}
+
+const card = (d, o = {}) => `<a class="card" href="#/detail/${d.id}">${cover(d, o)}
+  <div class="card-t">${esc(d.t)}</div><div class="card-s">${d.tags.join(' / ')}</div></a>`
+const grid = (list, cls = '') => `<div class="grid ${cls}">${list.map(d => card(d)).join('')}</div>`
+const section = (title, more, body, sub = '') => `<section class="sec"><div class="sec-h"><h2>${title}</h2>${sub ? `<small>${sub}</small>` : ''}
+  ${more ? `<a href="${more}">更多${icon('right')}</a>` : ''}</div>${body}</section>`
+const topicCard = tp => `<a class="topic" href="#/topic/${tp.id}" style="--h:${tp.hue}">
+  <div class="stack">${tp.ids.slice(0, 3).map(id => cover(byId(id), { mini: 1 })).join('')}</div>
+  <b>${tp.t}</b><span>${tp.desc} · ${tp.ids.length}部</span></a>`
+const metaLine = d => `<span style="color:var(--accent);font-weight:700">${d.score}分</span> · ${epsText(d)} · ${ORIENT_TEXT[d.orient]} · ${fmtPlay(d.play)}次播放`
+
+/* ---------- 首页 ---------- */
+function home() {
+  const banners = [2, 3, 17, 5].map(byId)
+  const hist = Store.s.hist.slice(0, 4)
+  app.innerHTML = `<div class="wrap">
+    <section class="hero">
+      <div class="carousel" id="car">
+        ${banners.map((d, i) => `<a class="slide${i ? '' : ' on'}" href="#/detail/${d.id}" style="--h:${d.hue}">
+          <div class="slide-bg"></div>
+          <div class="slide-info">${tagsHTML(d)}<h2>${esc(d.t)}</h2><p>${esc(d.summary)}</p>
+            <div class="meta">${metaLine(d)}</div>
+            <span class="btn primary lg">${icon('play')}立即播放</span></div>
+          <div class="slide-cover">${cover(d)}</div></a>`).join('')}
+        <div class="dots">${banners.map((_, i) => `<i data-i="${i}" class="${i ? '' : 'on'}"></i>`).join('')}</div>
+      </div>
+      <aside class="side-card"><div class="side-h"><h3>${icon('flame')}热播榜</h3><a href="#/cat?s=hot">完整榜单</a></div>${rankList(hot(6))}</aside>
+    </section>
+    <div class="genre-row">${['全部', ...GENRES].map(g => `<a class="chip" href="#/cat?g=${encodeURIComponent(g)}">${g}</a>`).join('')}
+      <a class="chip" href="#/cat?o=竖屏">▯ 竖屏剧</a><a class="chip" href="#/cat?o=横屏">▭ 横屏剧</a></div>
+    ${hist.length ? section('继续观看', '#/me', `<div class="cont-grid">${hist.map(h => {
+      const d = byId(h.id)
+      return `<a class="cont" href="#/play/${d.id}/${h.ep}">${cover(d, { mini: 1 })}<div style="flex:1;min-width:0">
+        <b>${esc(d.t)}</b><small>看到第 ${h.ep} 集 / ${epsText(d)}</small><div class="bar"><i style="width:${Math.round(h.ep / d.eps * 100)}%"></i></div></div></a>`
+    }).join('')}</div>`) : ''}
+    ${section('热播推荐', '#/cat?s=hot', grid(hot(12)), '大家都在追')}
+    ${section('最新上线', '#/cat?s=new', grid(latest(6)), '每日更新')}
+    ${section('专题合集', '#/topics', `<div class="topic-grid">${TOPICS.map(topicCard).join('')}</div>`)}
+    ${section('横屏精选', '#/cat?o=横屏', grid(DRAMAS.filter(d => d.orient === 'h').slice(0, 6)), '16:9 电影感画面')}
+    ${section('高分好剧', '#/cat?s=score', grid(byScore(6)))}
+  </div>`
+
+  const slides = app.querySelectorAll('.slide'), dots = app.querySelectorAll('.dots i')
+  let cur = 0
+  const go = i => {
+    cur = (i + slides.length) % slides.length
+    slides.forEach((s, j) => s.classList.toggle('on', j === cur))
+    dots.forEach((s, j) => s.classList.toggle('on', j === cur))
+  }
+  let timer = setInterval(() => go(cur + 1), 5000)
+  dots.forEach(d => d.onclick = e => { e.preventDefault(); go(+d.dataset.i); clearInterval(timer); timer = setInterval(() => go(cur + 1), 5000) })
+  onCleanup(() => clearInterval(timer))
+}
+
+/* ---------- 分类 ---------- */
+function cat(_, q) {
+  const f = { g: q.get('g') || '全部', st: q.get('st') || '全部', o: q.get('o') || '全部', s: q.get('s') || 'hot' }
+  const href = patch => '#/cat?' + new URLSearchParams({ ...f, ...patch }).toString()
+  const row = (label, key, opts) => `<div class="f-row"><span>${label}</span>${opts.map(([v, t]) =>
+    `<a class="chip${f[key] === v ? ' on' : ''}" href="${href({ [key]: v })}">${t}</a>`).join('')}</div>`
+  const list = filterDramas(f)
+  app.innerHTML = `<div class="wrap">
+    <div class="filters">
+      ${row('题材', 'g', ['全部', ...GENRES].map(g => [g, g]))}
+      ${row('画幅', 'o', [['全部', '全部'], ['竖屏', '竖屏 9:16'], ['横屏', '横屏 16:9']])}
+      ${row('状态', 'st', [['全部', '全部'], ['连载中', '连载中'], ['已完结', '已完结']])}
+      ${row('排序', 's', [['hot', '最热'], ['new', '最新'], ['score', '高分']])}
+    </div>
+    <div class="count">共 ${list.length} 部剧集</div>
+    ${list.length ? grid(list) : `<div class="empty">${icon('search')}<div>没有符合条件的剧集，换个筛选试试</div></div>`}
+  </div>`
+}
+
+/* ---------- 搜索 ---------- */
+function search(_, q) {
+  const kw = q.get('q') || ''
+  document.getElementById('sq').value = kw
+  const list = searchDramas(kw)
+  app.innerHTML = `<div class="wrap">
+    ${kw ? `<h2 class="s-head">“<b>${esc(kw)}</b>” 的搜索结果 <small class="muted">${list.length} 部</small></h2>` : '<h2 class="s-head">热门搜索</h2>'}
+    ${kw && list.length ? `<div style="margin-top:20px">${grid(list)}</div>` : ''}
+    ${kw && !list.length ? `<div class="empty">${icon('search')}<div>没有找到相关剧集，可以去心愿榜许个愿</div><a class="btn primary" style="margin-top:16px" href="#/wish">去许愿</a></div>` : ''}
+    <div class="hot-words">${HOT_WORDS.map((w, i) => `<a class="chip" href="#/search?q=${encodeURIComponent(w)}">${i < 3 ? '🔥 ' : ''}${w}</a>`).join('')}</div>
+    ${section('热搜榜', '', grid(hot(6)))}
+  </div>`
+}
+
+/* ---------- 详情 ---------- */
+function detail([id]) {
+  const d = byId(id)
+  if (!d) return notFound()
+  const last = lastEp(d.id)
+  app.innerHTML = `<div class="wrap detail">
+    <div>
+      <div class="d-head" style="--h:${d.hue}"><div class="d-bg"></div>
+        <div class="d-cover">${cover(d)}</div>
+        <div class="d-info">
+          <h1>${esc(d.t)}</h1><div>${tagsHTML(d)}</div>
+          <div class="d-stats"><span><b class="score">${d.score}</b>评分</span><span><b>${fmtPlay(d.play)}</b>播放</span><span><b>${epsText(d)}</b>${d.serial}</span><span><b>${d.date}</b>上线</span></div>
+          <p class="d-sum">${esc(d.summary)}</p>
+          <div class="d-orient">${icon(d.orient === 'v' ? 'phone' : 'monitor')}本剧为${ORIENT_TEXT[d.orient]}拍摄（${d.orient === 'v' ? '9:16，适合手机竖握观看' : '16:9，建议横屏或全屏观看'}）</div>
+          <div class="d-act">
+            <a class="btn primary lg" href="#/play/${d.id}/${last || 1}">${icon('play')}${last ? `继续观看 第${last}集` : '立即播放'}</a>
+            <button class="btn ghost lg" id="fav"></button>
+            <button class="btn ghost lg" id="share">${icon('share')}分享</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel"><div class="panel-h"><h3>选集</h3><span class="muted">前${FREE_EPS}集免费 · ${EP_PRICE}金币/集 · 会员全集畅看${d.serial === '连载中' ? ' · 每日 20:00 更新' : ''}</span></div>
+        <div class="ep-tabs" id="epTabs"></div><div class="ep-grid" id="epGrid"></div></div>
+      <div class="panel"><div class="panel-h"><h3>猜你喜欢</h3></div>${grid(similar(d, 6))}</div>
+    </div>
+    <aside class="side-card sticky"><div class="side-h"><h3>${icon('flame')}热播榜</h3></div>${rankList(hot(9))}</aside>
+  </div>`
+  mountEpPicker(app.querySelector('#epTabs'), app.querySelector('#epGrid'), d, last, ep => `#/play/${d.id}/${ep}`)
+  const favBtn = app.querySelector('#fav')
+  const drawFav = () => {
+    favBtn.classList.toggle('on', isFav(d.id))
+    favBtn.innerHTML = isFav(d.id) ? `${icon('heartFill')}已追剧` : `${icon('heart')}追剧`
+  }
+  favBtn.onclick = () => { toast(toggleFav(d.id) ? '已加入追剧' : '已取消追剧'); drawFav() }
+  app.querySelector('#share').onclick = shareLink
+  drawFav()
+}
+
+/* ---------- 播放 ---------- */
+function play([id, epStr]) {
+  const d = byId(id)
+  if (!d) return notFound()
+  const ep = Math.max(1, Math.min(d.upd, +epStr || 1))
+  const goEp = n => {
+    if (n < 1) return toast('已经是第一集')
+    if (n > d.upd) return toast(d.serial === '连载中' ? '已是最新一集，敬请期待' : '已经是最后一集')
+    location.hash = `#/play/${d.id}/${n}`
+  }
+  app.innerHTML = `<div class="wrap player">
+    <div class="stage-wrap">
+      <div class="stage-shell">
+        <div class="stage ${d.orient} paused" id="stage" style="--h:${d.hue}">
+          ${stageInner(d, ep)}
+          <div class="ctrl">
+            <div class="bar" id="bar"><i></i></div>
+            <div class="ctrl-row">
+              <button id="pp" title="播放/暂停（空格）"></button>
+              <button id="prev" title="上一集（↑）">${icon('prev')}</button>
+              <button id="next" title="下一集（↓）">${icon('next')}</button>
+              <span id="time">00:00 / 00:00</span>
+              <span class="sp">第 ${ep} 集</span>
+              <select id="rate" title="倍速">${[1, 1.25, 1.5, 2].map(r => `<option value="${r}">${r}x</option>`).join('')}</select>
+            </div>
+          </div>
+        </div>
+        <div class="ep-nav"><button id="up" title="上一集">${icon('up')}</button><button id="down" title="下一集" style="transform:rotate(180deg)">${icon('up')}</button></div>
+      </div>
+      <div class="stage-tip">${ORIENT_TEXT[d.orient]} ${d.orient === 'v' ? '9:16' : '16:9'} · 快捷键：空格 暂停/播放 · ←→ 快退/快进 5 秒 · ↑↓ 切换剧集 · 播放画面为模拟效果</div>
+    </div>
+    <aside class="play-side">
+      <a class="back" href="#/detail/${d.id}">${icon('back')}剧集详情</a>
+      <h2>${esc(d.t)}</h2><div>${tagsHTML(d)}</div>
+      <p class="sum">${esc(d.summary)}</p>
+      <div class="acts"><button class="btn ghost" id="fav"></button><button class="btn ghost" id="share">${icon('share')}分享</button></div>
+      <h4>选集 <small class="muted">· ${epsText(d)}</small></h4>
+      <div class="ep-tabs" id="epTabs"></div><div class="ep-grid" id="epGrid"></div>
+      <h4>相关推荐</h4>
+      <div class="mini-list">${similar(d, 5).map(x => `<a href="#/detail/${x.id}">${cover(x, { mini: 1 })}<div><b>${esc(x.t)}</b><small>${x.tags.join(' · ')} · ${ORIENT_TEXT[x.orient]} · ${epsText(x)}</small></div></a>`).join('')}</div>
+    </aside>
+  </div>`
+
+  mountEpPicker(app.querySelector('#epTabs'), app.querySelector('#epGrid'), d, ep, n => `#/play/${d.id}/${n}`)
+  const stage = app.querySelector('#stage'), barI = app.querySelector('#bar i'), time = app.querySelector('#time')
+  const sub = app.querySelector('.stage-sub'), pp = app.querySelector('#pp')
+  const sp = new SimPlayer({
+    onTick: p => {
+      barI.style.width = (p.t / p.dur * 100) + '%'
+      time.textContent = `${fmtTime(p.t)} / ${fmtTime(p.dur)}`
+      sub.textContent = subLine(d, ep, p.t)
+      stage.classList.toggle('paused', !p.playing)
+      pp.innerHTML = icon(p.playing ? 'pause' : 'play')
+    },
+    onEnd: () => { if (ep < d.upd) { toast('即将播放下一集'); setTimeout(() => goEp(ep + 1), 800) } }
+  })
+  onCleanup(() => sp.destroy())
+
+  const locked = !canWatch(d, ep)
+  if (locked) {
+    sp.load(epDuration(d, ep))
+    const mask = document.createElement('div')
+    mask.className = 'lock-mask'
+    mask.innerHTML = lockHTML(d, ep)
+    stage.appendChild(mask)
+    bindLock(mask, d, ep, { onUnlocked: render, onVip: () => location.hash = '#/vip' })
+  } else {
+    addHist(d.id, ep)
+    sp.load(epDuration(d, ep))
+    sp.play()
+  }
+
+  pp.onclick = () => !locked && sp.toggle()
+  stage.addEventListener('click', e => { if (!locked && !e.target.closest('.ctrl')) sp.toggle() })
+  app.querySelector('#bar').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); if (!locked) sp.seek((e.clientX - r.left) / r.width) }
+  app.querySelector('#rate').onchange = e => sp.rate = +e.target.value
+  app.querySelector('#prev').onclick = app.querySelector('#up').onclick = () => goEp(ep - 1)
+  app.querySelector('#next').onclick = app.querySelector('#down').onclick = () => goEp(ep + 1)
+  const onKey = e => {
+    if (e.target.matches('input, textarea, select')) return
+    const k = { ' ': () => !locked && sp.toggle(), ArrowUp: () => goEp(ep - 1), ArrowDown: () => goEp(ep + 1),
+      ArrowLeft: () => sp.skip(-5), ArrowRight: () => sp.skip(5) }[e.key]
+    if (k) { e.preventDefault(); k() }
+  }
+  document.addEventListener('keydown', onKey)
+  onCleanup(() => document.removeEventListener('keydown', onKey))
+
+  const favBtn = app.querySelector('#fav')
+  const drawFav = () => {
+    favBtn.classList.toggle('on', isFav(d.id))
+    favBtn.innerHTML = isFav(d.id) ? `${icon('heartFill')}已追剧` : `${icon('heart')}追剧`
+  }
+  favBtn.onclick = () => { toast(toggleFav(d.id) ? '已加入追剧' : '已取消追剧'); drawFav() }
+  app.querySelector('#share').onclick = shareLink
+  drawFav()
+}
+
+/* ---------- 专题 ---------- */
+function topics() {
+  app.innerHTML = `<div class="wrap">
+    <div class="topic-hero" style="--h:260"><h1>专题合集</h1><p>编辑精选的主题片单，一次追个够</p></div>
+    <div class="topic-list">${TOPICS.map(topicCard).join('')}</div>
+  </div>`
+}
+function topic([id]) {
+  const tp = TOPICS.find(t => t.id === +id)
+  if (!tp) return notFound()
+  app.innerHTML = `<div class="wrap">
+    <div class="topic-hero" style="--h:${tp.hue}"><h1>${tp.t}</h1><p>${tp.desc} · 共 ${tp.ids.length} 部</p></div>
+    ${section('片单', '', grid(tp.ids.map(byId)))}
+    ${section('更多专题', '#/topics', `<div class="topic-grid">${TOPICS.filter(t => t.id !== tp.id).map(topicCard).join('')}</div>`)}
+  </div>`
+}
+
+/* ---------- 心愿榜 ---------- */
+function wish(_, q) {
+  const tab = q.get('tab') || 'open'
+  const list = allWishes().filter(w => w.status === tab).sort((a, b) => b.votes - a.votes)
+  const max = Math.max(1, ...list.map(w => w.votes))
+  app.innerHTML = `<div class="wrap">
+    <div class="wish-hero"><h1>${icon('sparkle')}心愿榜</h1><p>想看什么剧？提交心愿，或为别人的心愿投上一票。票数靠前的心愿会优先进入制作排期。</p></div>
+    <div class="wish-layout">
+      <div>
+        <div class="tabs"><a class="chip${tab === 'open' ? ' on' : ''}" href="#/wish?tab=open">征集中</a><a class="chip${tab === 'done' ? ' on' : ''}" href="#/wish?tab=done">已上线</a></div>
+        <ol class="wish-list">${list.map((w, i) => `<li class="wish-item">
+          <span class="wish-no n${i + 1}">${i + 1}</span>
+          <div class="wish-body"><b>${esc(w.t)}${w.mine ? '<span class="wish-new">我的</span>' : ''}</b><p>${esc(w.desc || '暂无描述')}</p>
+            <div class="wish-bar"><i style="width:${w.votes / max * 100}%"></i></div></div>
+          ${w.status === 'done'
+            ? `<a class="btn primary" href="#/detail/${w.link}">${icon('play')}去观看</a>`
+            : `<button class="wish-vote${Store.s.votes[w.id] ? ' done' : ''}" data-id="${w.id}"><b>${w.votes}</b>${Store.s.votes[w.id] ? '已投票' : '投一票'}</button>`}
+        </li>`).join('') || '<div class="empty">暂无心愿</div>'}</ol>
+      </div>
+      <aside>
+        <form class="side-card wish-form" id="wf">
+          <h3>提交心愿</h3>
+          <input class="field" name="t" maxlength="20" placeholder="想看的剧名或题材（必填）">
+          <textarea class="field" name="d" maxlength="60" rows="3" placeholder="说说你的想法（选填）"></textarea>
+          <button class="btn primary block">提交心愿</button>
+        </form>
+        <div class="side-card" style="margin-top:16px">
+          <h3 style="margin-bottom:8px">规则说明</h3>
+          <ul class="rules"><li>每个心愿每人可投 1 票，会员计 3 票</li><li>提交心愿后自动为其投出 1 票</li><li>每月初公布入选制作名单</li><li>已上线的心愿可直接观看</li></ul>
+        </div>
+      </aside>
+    </div>
+  </div>`
+  app.querySelectorAll('.wish-vote').forEach(b => b.onclick = () => {
+    if (voteWish(b.dataset.id)) { toast(isVip() ? '投票成功（会员 ×3）' : '投票成功'); render() } else toast('你已经投过票了')
+  })
+  app.querySelector('#wf').onsubmit = e => {
+    e.preventDefault()
+    const t = e.target.t.value.trim()
+    if (!t) return toast('请填写想看的剧名或题材')
+    addWish(t, e.target.d.value.trim())
+    toast('心愿提交成功')
+    location.hash = '#/wish?tab=open'
+    render()
+  }
+}
+
+/* ---------- 会员 ---------- */
+function vip() {
+  let sel = 'month'
+  app.innerHTML = `<div class="wrap">
+    <div class="vip-hero"><div><h1>${icon('crown')}黄果会员</h1><p>全站会员剧集畅看 · 连载抢先看 · 免广告 · 高清画质</p></div>
+      <div class="vip-state">${isVip() ? `<b>会员生效中</b><p>有效期至 ${vipUntil()}</p>` : '<b>当前未开通</b><p>开通后立即生效</p>'}</div></div>
+    ${section('选择套餐', '', `<div class="plans">${VIP_PLANS.map(p => `<div class="plan${p.id === sel ? ' on' : ''}" data-id="${p.id}">
+      ${p.hot ? `<span class="hot">${p.hot}</span>` : ''}<div class="nm">${p.name}</div>
+      <div class="pr"><small>¥</small>${p.price}</div><del>¥${p.orig}</del><div class="daily">约 ¥${(p.price / p.days).toFixed(2)}/天</div></div>`).join('')}</div>
+      <div class="pay-row"><span class="muted">演示环境，支付为模拟流程</span><span>应付 <b id="payAmt"></b></span><button class="btn vip lg" id="pay"></button></div>`)}
+    ${section('会员权益', '', `<div class="benefits">${VIP_BENEFITS.map(([t, s], i) => `<div class="benefit"><div class="bi">${icon(['play', 'flame', 'check', 'star', 'next', 'crown', 'sparkle', 'gift'][i])}</div><div><b>${t}</b><small>${s}</small></div></div>`).join('')}</div>`)}
+    ${section('金币充值', '', `<div class="coins">${COIN_PACKS.map((c, i) => `<div class="coin-pack"><b>${icon('coin')}${c.coins}</b><small>${c.bonus ? `加赠 ${c.bonus} 金币` : ''}</small><span class="muted">¥${c.price}</span><button class="btn primary" data-i="${i}">充值</button></div>`).join('')}</div>`,
+      `当前余额 ${Store.s.coins} 金币 · ${EP_PRICE} 金币可解锁 1 集`)}
+  </div>`
+  const draw = () => {
+    const p = VIP_PLANS.find(x => x.id === sel)
+    app.querySelectorAll('.plan').forEach(el => el.classList.toggle('on', el.dataset.id === sel))
+    app.querySelector('#payAmt').textContent = '¥' + p.price
+    app.querySelector('#pay').innerHTML = `${icon('crown')}${isVip() ? '续费' : '立即开通'}${p.name}`
+  }
+  app.querySelectorAll('.plan').forEach(el => el.onclick = () => { sel = el.dataset.id; draw() })
+  app.querySelector('#pay').onclick = () => {
+    const p = VIP_PLANS.find(x => x.id === sel)
+    confirmPay(`开通${p.name}会员`, `应付 ¥${p.price}，有效期 ${p.days} 天`, () => { openVip(p.days); toast('开通成功，会员已生效'); render() })
+  }
+  app.querySelectorAll('.coin-pack .btn').forEach(b => b.onclick = () => {
+    const c = COIN_PACKS[+b.dataset.i]
+    confirmPay('金币充值', `${c.coins}${c.bonus ? ' + ' + c.bonus : ''} 金币，应付 ¥${c.price}`, () => { addCoins(c.coins + (c.bonus || 0)); toast('充值成功'); render() })
+  })
+  draw()
+}
+
+/* ---------- 我的 ---------- */
+function me(_, q) {
+  const tab = q.get('tab') || 'hist'
+  const hist = Store.s.hist, fav = Store.s.fav
+  const list = tab === 'hist' ? hist.map(h => byId(h.id)) : fav.map(byId)
+  app.innerHTML = `<div class="wrap">
+    <div class="me-card">
+      <div class="me-av">${icon('user')}</div>
+      <div><h2>游客用户 ${isVip() ? '<span class="vip-badge">VIP</span>' : ''}</h2><p>ID 20261025 · ${isVip() ? `会员至 ${vipUntil()}` : '未开通会员'}</p></div>
+      <div class="me-stats"><a href="#/me?tab=fav"><b>${fav.length}</b><small>追剧</small></a><a href="#/me?tab=hist"><b>${hist.length}</b><small>看过</small></a><a href="#/vip"><b style="color:var(--accent)">${Store.s.coins}</b><small>金币</small></a></div>
+      <a class="btn vip" href="#/vip">${icon('crown')}${isVip() ? '续费会员' : '开通会员'}</a>
+    </div>
+    <section class="sec"><div class="sec-h"><div class="tabs" style="margin:0">
+      <a class="chip${tab === 'hist' ? ' on' : ''}" href="#/me?tab=hist">${icon('clock')}&nbsp;观看历史</a>
+      <a class="chip${tab === 'fav' ? ' on' : ''}" href="#/me?tab=fav">${icon('heart')}&nbsp;我的追剧</a></div>
+      <a href="javascript:;" id="reset">重置演示数据</a></div>
+      ${list.length ? `<div class="grid">${list.map((d, i) => `<a class="card" href="#/${tab === 'hist' ? `play/${d.id}/${hist[i].ep}` : `detail/${d.id}`}">${cover(d)}
+        <div class="card-t">${esc(d.t)}</div><div class="card-s">${tab === 'hist' ? `看到第 ${hist[i].ep} 集` : epsText(d)}</div></a>`).join('')}</div>`
+        : `<div class="empty">${icon(tab === 'hist' ? 'clock' : 'heart')}<div>${tab === 'hist' ? '还没有观看记录' : '还没有追剧'}，去首页逛逛吧</div><a class="btn primary" style="margin-top:16px" href="#/">去首页</a></div>`}
+    </section>
+  </div>`
+  app.querySelector('#reset').onclick = () => {
+    const m = modal(`<h3>重置演示数据？</h3><p>将清空追剧、历史、会员、金币和投票记录，恢复初始状态。</p>
+      <div class="modal-act"><button class="btn ghost" data-close>取消</button><button class="btn primary" data-ok>确认重置</button></div>`)
+    m.el.querySelector('[data-ok]').onclick = () => { Store.reset(); m.close(); toast('已重置'); render() }
+  }
+}
+
+function notFound() {
+  app.innerHTML = `<div class="wrap"><div class="empty">${icon('search')}<div>页面不存在</div><a class="btn primary" style="margin-top:16px" href="#/">返回首页</a></div></div>`
+}
+
+const ROUTES = { '': home, cat, search, detail, play, topics, topic, wish, vip, me }
+let lastPath = ''
+function render() {
+  cleanups.forEach(f => f())
+  cleanups = []
+  const { parts, q } = parseHash()
+  const route = parts[0] || ''
+  ;(ROUTES[route] || notFound)(parts.slice(1), q)
+  updateTop(route)
+  const path = parts.join('/')
+  if (path !== lastPath) window.scrollTo(0, 0)
+  lastPath = path
+}
+window.addEventListener('hashchange', render)
+render()
+</script>
+</body>
+</html>

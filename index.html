@@ -1,48 +1,10 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>原型演示 · 访问验证</title>
-<style>*{box-sizing:border-box}body{background:#f3f6f5;color:#172e34;font:16px/1.6 system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100svh;padding:20px}form{width:min(410px,100%);background:white;border:1px solid #dce8e5;box-shadow:0 16px 50px #142f3310;border-radius:20px;padding:clamp(23px,6vw,40px)}h1{margin:15px 0 23px;font-size:28px}small{color:#00765d;font:bold 12px monospace;letter-spacing:2px}label{font-size:14px}input,button{display:block;border:1px solid #cbdad6;padding:14px;width:100%;border-radius:9px;font:inherit;outline-color:#087c61;margin:7px 0 16px}button{background:#006951;color:white;border:none;cursor:pointer;margin-bottom:0}button:disabled{opacity:.7}p{font-size:13px;min-height:21px;color:#60716d;margin-bottom:0}p.bad{color:#ae322b}</style></head>
-<body><form><small>PRODUCT DEMOS</small><h1>原型演示</h1><label for="pass">访问密码</label><input id="pass" type="password" autocomplete="off" required autofocus placeholder="请输入访问密码"><button type="submit">进入演示　→</button><p role="status">请使用演示数据，勿填写个人资料。</p></form>
-<script>
-(async()=>{
-const cfg={"salt":"tQGu9JhNEt1FONUrKvrsxg==","test":"UQatP8pKSdvvbIYxRz5pTyG91oW4CgDhGCndSZ7x","src":"index.html.bin"}, cache='demo-access-'+cfg.salt, q=s=>document.querySelector(s),msg=q('p'),btn=q('button'),input=q('input')
-const bytes=b64=>Uint8Array.from(atob(b64),x=>x.charCodeAt(0))
-async function openDemo(saved){
- btn.disabled=true;msg.className='';msg.textContent='正在验证…'
- let ok=false
- try{
- const subtle=crypto.subtle
- if(!subtle||!window.DecompressionStream)throw Error('browser')
- let raw
- if(saved)raw=bytes(saved)
- else{
- const base=await subtle.importKey('raw',new TextEncoder().encode(input.value),'PBKDF2',false,['deriveBits'])
- raw=new Uint8Array(await subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:bytes(cfg.salt),iterations:600000},base,256))
- }
- const key=await subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
- const unlock=buf=>subtle.decrypt({name:'AES-GCM',iv:buf.subarray(0,12)},key,buf.subarray(12))
- await unlock(bytes(cfg.test));ok=true
- try{sessionStorage.setItem(cache,btoa(String.fromCharCode(...raw)))}catch{}
- input.value='';msg.textContent='验证通过，正在载入原型…'
- const resp=await fetch(cfg.src,{cache:'no-store'})
- if(!resp.ok)throw Error('load')
- const data=await unlock(new Uint8Array(await resp.arrayBuffer()))
- const payload=JSON.parse(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).text())
- let html=payload.html
- const media={}
- for(const [marker,[mime,content]] of Object.entries(payload.media))media[marker]=URL.createObjectURL(new Blob([bytes(content)],{type:mime}))
- for(const [marker,[mime,body]] of Object.entries(payload.dep)){
- let text=body
- for(const [m,src] of Object.entries(media))text=text.replaceAll(m,src)
- html=html.replaceAll(marker,URL.createObjectURL(new Blob([text],{type:mime})))
- }
- document.open();document.write(html);document.close()
- }catch(e){
- msg.className='bad';msg.textContent=e.message==='browser'?'请使用新版浏览器通过 HTTPS 打开。':ok?'原型加载失败，请检查网络后重试。':'密码不正确，请重新输入。'
- if(!ok)try{sessionStorage.removeItem(cache)}catch{}
- input.select();btn.disabled=false
- }
-}
-q('form').onsubmit=e=>{e.preventDefault();if(!btn.disabled)openDemo(null)}
-let saved;try{saved=sessionStorage.getItem(cache)}catch{}
-if(saved)await openDemo(saved)
-})()
-</script></body></html>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>产品原型演示</title>
+<style>*{box-sizing:border-box}body{font:16px/1.7 system-ui,sans-serif;margin:auto;padding:7vh 5vw;max-width:1080px;background:#f6f8f7;color:#152b33}header{border-bottom:1px solid #d2dedc;padding-bottom:28px;margin-bottom:26px}small,i{color:#00765d;font:bold 13px monospace;letter-spacing:2px}h1{font-size:clamp(34px,5vw,56px);margin:10px 0}p{margin:0;color:#55646b;font-size:15px}main{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr))}a{background:white;border:1px solid #dfe6e4;border-radius:16px;padding:24px;color:inherit;text-decoration:none;transition:.18s}a:hover,a:focus{border-color:#078869;transform:translateY(-2px)}a:after{content:"↗";float:right;color:#00765d;font-size:22px}h2{font-size:20px;margin:12px 0 4px}a p{display:inline}</style>
+<header><small>PRODUCT DEMOS &nbsp; / &nbsp; 01 — 07</small><h1>交互原型演示</h1><p>页面使用模拟数据，操作仅供体验。请使用演示账号，勿填写个人信息或真实付款资料。</p></header><main>
+<a href="lingdu/"><i>01</i><h2>灵渡 · 陪伴服务</h2><p>从需求广场查看报价，切换身份体验接单流程。</p></a>
+<a href="nexa/"><i>02</i><h2>七码 · 数字彩积分后台</h2><p>查看模拟合买项目，核对经营日报中的积分记录。</p></a>
+<a href="live/#/front/linkpk"><i>03</i><h2>互动直播 · 连线 PK</h2><p>体验主播连线，切换到运营后台查看互动记录。</p></a>
+<a href="drama/"><i>04</i><h2>黄果短剧 AI</h2><p>选择电脑或手机界面，体验选剧、选集与会员流程。</p></a>
+<a href="studio/?view=pc#/studio"><i>05</i><h2>直播工作室</h2><p>点「填入演示账号」后登录工作室，查看主播和排班。</p></a>
+<a href="studio/?view=admin#/dashboard"><i>06</i><h2>视频内容管理</h2><p>选择「超级管理员」登录演示后台，在「内容与社区」查看审核队列与版权。</p></a>
+<a href="forest/"><i>07</i><h2>森境守卫 · 塔防</h2><p>选择石质建造点，建塔后召唤第一波敌人。</p></a></main></html>

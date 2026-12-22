@@ -1,48 +1,74 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>原型演示 · 访问验证</title>
-<style>*{box-sizing:border-box}body{background:#f3f6f5;color:#172e34;font:16px/1.6 system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100svh;padding:20px}form{width:min(410px,100%);background:white;border:1px solid #dce8e5;box-shadow:0 16px 50px #142f3310;border-radius:20px;padding:clamp(23px,6vw,40px)}h1{margin:15px 0 23px;font-size:28px}small{color:#00765d;font:bold 12px monospace;letter-spacing:2px}label{font-size:14px}input,button{display:block;border:1px solid #cbdad6;padding:14px;width:100%;border-radius:9px;font:inherit;outline-color:#087c61;margin:7px 0 16px}button{background:#006951;color:white;border:none;cursor:pointer;margin-bottom:0}button:disabled{opacity:.7}p{font-size:13px;min-height:21px;color:#60716d;margin-bottom:0}p.bad{color:#ae322b}</style></head>
-<body><form><small>PRODUCT DEMOS</small><h1>原型演示</h1><label for="pass">访问密码</label><input id="pass" type="password" autocomplete="off" required autofocus placeholder="请输入访问密码"><button type="submit">进入演示　→</button><p role="status">请使用演示数据，勿填写个人资料。</p></form>
-<script>
-(async()=>{
-const cfg={"salt":"tQGu9JhNEt1FONUrKvrsxg==","test":"UQatP8pKSdvvbIYxRz5pTyG91oW4CgDhGCndSZ7x","src":"index.html.bin"}, cache='demo-access-'+cfg.salt, q=s=>document.querySelector(s),msg=q('p'),btn=q('button'),input=q('input')
-const bytes=b64=>Uint8Array.from(atob(b64),x=>x.charCodeAt(0))
-async function openDemo(saved){
- btn.disabled=true;msg.className='';msg.textContent='正在验证…'
- let ok=false
- try{
- const subtle=crypto.subtle
- if(!subtle||!window.DecompressionStream)throw Error('browser')
- let raw
- if(saved)raw=bytes(saved)
- else{
- const base=await subtle.importKey('raw',new TextEncoder().encode(input.value),'PBKDF2',false,['deriveBits'])
- raw=new Uint8Array(await subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:bytes(cfg.salt),iterations:600000},base,256))
- }
- const key=await subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
- const unlock=buf=>subtle.decrypt({name:'AES-GCM',iv:buf.subarray(0,12)},key,buf.subarray(12))
- await unlock(bytes(cfg.test));ok=true
- try{sessionStorage.setItem(cache,btoa(String.fromCharCode(...raw)))}catch{}
- input.value='';msg.textContent='验证通过，正在载入原型…'
- const resp=await fetch(cfg.src,{cache:'no-store'})
- if(!resp.ok)throw Error('load')
- const data=await unlock(new Uint8Array(await resp.arrayBuffer()))
- const payload=JSON.parse(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).text())
- let html=payload.html
- const media={}
- for(const [marker,[mime,content]] of Object.entries(payload.media))media[marker]=URL.createObjectURL(new Blob([bytes(content)],{type:mime}))
- for(const [marker,[mime,body]] of Object.entries(payload.dep)){
- let text=body
- for(const [m,src] of Object.entries(media))text=text.replaceAll(m,src)
- html=html.replaceAll(marker,URL.createObjectURL(new Blob([text],{type:mime})))
- }
- document.open();document.write(html);document.close()
- }catch(e){
- msg.className='bad';msg.textContent=e.message==='browser'?'请使用新版浏览器通过 HTTPS 打开。':ok?'原型加载失败，请检查网络后重试。':'密码不正确，请重新输入。'
- if(!ok)try{sessionStorage.removeItem(cache)}catch{}
- input.select();btn.disabled=false
- }
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>黄果短剧AI · 演示原型</title>
+<link rel="stylesheet" href="common.css">
+<style>
+body { min-height: 100vh; background: radial-gradient(50% 60% at 85% 0%, rgb(255 94 58 / .18), transparent), radial-gradient(40% 50% at 0% 100%, rgb(255 178 56 / .12), transparent), var(--bg); }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 48px 32px; display: grid; grid-template-columns: 1fr 420px; gap: 48px; align-items: center; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; }
+.brand svg { width: 40px; height: 40px; }
+h1 { font-size: 40px; line-height: 1.25; margin: 22px 0 14px; }
+h1 em { font-style: normal; background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lead { color: var(--text-2); font-size: 15px; line-height: 1.8; max-width: 560px; }
+.entries { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 28px 0; }
+.entry { padding: 20px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); display: flex; gap: 14px; align-items: center; transition: border-color .2s, transform .2s; }
+.entry:hover { border-color: var(--accent); transform: translateY(-2px); }
+.entry .ei { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgb(255 159 28 / .14); color: var(--accent); flex: none; }
+.entry .ei .ic { width: 24px; height: 24px; }
+.entry b { display: block; font-size: 16px; }
+.entry small { color: var(--text-3); }
+.feat { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; color: var(--text-2); font-size: 13px; }
+.feat div { display: flex; gap: 8px; align-items: flex-start; }
+.feat .ic { color: var(--ok); margin-top: 2px; }
+.note { margin-top: 24px; font-size: 12px; color: var(--text-3); }
+.phone { width: 390px; height: 844px; max-height: calc(100vh - 60px); border-radius: 52px; padding: 12px; background: #1a1c24; box-shadow: 0 0 0 2px #2c2f3a, 0 40px 80px rgb(0 0 0 / .55); position: relative; justify-self: center; }
+.phone iframe { width: 100%; height: 100%; border: 0; border-radius: 42px; background: #000; }
+.phone::before { content: ""; position: absolute; top: 22px; left: 50%; width: 110px; height: 30px; margin-left: -55px; border-radius: 16px; background: #000; z-index: 2; }
+.phone-cap { text-align: center; color: var(--text-3); font-size: 12px; margin-top: 14px; }
+@media (max-width: 900px) {
+  .wrap { grid-template-columns: 1fr; padding: 28px 16px; }
+  .phone-col { display: none; }
+  h1 { font-size: 30px; }
+  .entries, .feat { grid-template-columns: 1fr; }
 }
-q('form').onsubmit=e=>{e.preventDefault();if(!btn.disabled)openDemo(null)}
-let saved;try{saved=sessionStorage.getItem(cache)}catch{}
-if(saved)await openDemo(saved)
-})()
-</script></body></html>
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="brand" id="brand"></div>
+    <h1>竖屏 / 横屏短剧平台<br><em>PC + H5 交互演示原型</em></h1>
+    <p class="lead">参照主流短剧平台的通用信息架构设计：首页推荐、分类筛选、搜索、剧集详情与选集、沉浸式播放、付费解锁、专题合集、心愿榜投票、会员与金币体系。剧集同时支持竖屏（9:16）与横屏（16:9）两种画幅。</p>
+    <div class="entries">
+      <a class="entry" href="pc.html"><span class="ei" id="iPc"></span><div><b>PC 端</b><small>桌面浏览器 · 宽屏布局</small></div></a>
+      <a class="entry" href="h5.html"><span class="ei" id="iH5"></span><div><b>H5 端</b><small>手机浏览器 · 可直接扫码/打开</small></div></a>
+    </div>
+    <div class="feat" id="feat"></div>
+    <p class="note">所有剧集、封面、台词与数据均为虚构示例；播放画面为模拟效果；支付流程为模拟，不产生真实扣费。观看记录、追剧、会员等状态仅保存在当前浏览器。</p>
+  </div>
+  <div class="phone-col">
+    <div class="phone"><iframe src="h5.html" title="H5 预览"></iframe></div>
+    <div class="phone-cap">H5 实时预览 · 可直接在手机框内操作（滚轮 / 拖动切集）</div>
+  </div>
+</div>
+<script src="common.js"></script>
+<script>
+document.getElementById('brand').innerHTML = LOGO + BRAND
+document.getElementById('iPc').innerHTML = icon('monitor')
+document.getElementById('iH5').innerHTML = icon('phone')
+document.getElementById('feat').innerHTML = [
+  '竖屏 9:16 / 横屏 16:9 双画幅，播放器自适应',
+  'H5 横屏剧支持一键旋转全屏',
+  '上下滑动切集，自动连播下一集',
+  '前 10 集免费，金币解锁 / 会员畅看',
+  '分类：题材 · 画幅 · 状态 · 排序',
+  '刷剧信息流、追剧、观看历史',
+  '心愿榜提交与投票（会员 ×3 票）',
+  '会员套餐与金币充值（模拟支付）'
+].map(t => `<div>${icon('check')}<span>${t}</span></div>`).join('')
+</script>
+</body>
+</html>
